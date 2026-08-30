@@ -15,6 +15,7 @@ CATEGORIES = {
     "ai-tools": {
         "label": "AI Tools",
         "slugs": [
+            "ai-client-intake-chatbots-for-law-firms",
             "westlaw-ai-and-lexis-ai-still-hallucinate-what-the-stanford-study-actually-found",
             "chatgpt-vs-claude-the-ai-showdown-every-legal-professional-needs-to-watch",
             "best-legal-ai-chatbots-2026-the-12-that-actually-help-lawyers-and-what-each-is-best-at",
