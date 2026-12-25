@@ -622,3 +622,20 @@ a:hover { color: var(--accent-hi); }
 .related h2 { font-size: 1.25rem; margin: 0 0 14px; }
 .related ul { margin: 0; padding: 0; list-style: none; }
 .related li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+
+/* Picker */
+.picker { margin: 32px 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-alt); }
+.picker h2 { margin-top: 0; }
+.picker label { display: block; margin: 12px 0; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; }
+.picker select { display: block; width: 100%; max-width: 320px; margin-top: 5px; padding: 9px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.picker-out { margin: 16px 0 0; font-weight: 600; }
+.article table.compare td { vertical-align: top; }
+.article table.compare th { white-space: normal; }
+@media (max-width: 700px) {
+  .article table.compare, .compare tbody, .compare tr, .compare td { display: block; width: 100%; min-width: 0; }
+  .compare thead { display: none; }
+  .compare tr { padding: 10px 0; border-bottom: 2px solid var(--line); }
+  .article table.compare td { border: none; padding: 5px 14px; }
+  .compare td:first-child { font-weight: 700; font-size: 1.05rem; }
+  .compare td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); }
+}
