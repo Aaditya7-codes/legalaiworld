@@ -586,7 +586,10 @@ a:hover { color: var(--accent-hi); }
 @media (max-width: 700px) {
   .container { padding: 0 20px; }
   .article-container { padding: 0 20px; }
-  .main-nav { display: none; }
+  .masthead { padding: 11px 0 9px; }
+  .masthead .container { flex-direction: column; align-items: flex-start; gap: 7px; }
+  .main-nav { flex-wrap: wrap; gap: 2px; margin-left: -9px; font-size: 0.8125rem; }
+  .main-nav a { padding: 6px 9px; }
 
   .hero { padding: 44px 0 8px; }
   .hero-rule { margin-top: 44px; }
