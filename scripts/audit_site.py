@@ -34,6 +34,7 @@ def is_site_page(path) -> bool:
 # + canonical) but are excluded from full article-page checks and the
 # sitemap, since they're not meant to be indexed as separate pages.
 EXCLUDE_ROUTES: set[str] = {
+    "/category/uncategorized/",
     "/7-best-ai-tools-for-contract-review-lawyers-in-2025/",
     "/7-best-legal-ai-chatbots-for-lawyers-in-september-2025-reviewed/",
 }

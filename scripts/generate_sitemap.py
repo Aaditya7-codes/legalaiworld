@@ -36,6 +36,7 @@ def is_site_page(path) -> bool:
 # the same topic -- kept on disk (meta-refresh + canonical) but not
 # listed in the sitemap since they're not meant to be indexed separately.
 EXCLUDE_ROUTES: set[str] = {
+    "/category/uncategorized/",
     "/7-best-ai-tools-for-contract-review-lawyers-in-2025/",
     "/7-best-legal-ai-chatbots-for-lawyers-in-september-2025-reviewed/",
 }

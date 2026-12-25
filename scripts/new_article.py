@@ -21,8 +21,8 @@ from pathlib import Path
 
 SITE = "https://legalaiworld.com"
 ROOT = Path(__file__).resolve().parents[1]
-AUTHOR_URL = f"{SITE}/author/sharma-aditya177gmail-com/"
-GRAVATAR = "https://secure.gravatar.com/avatar/8dc59744f995fb0faa50eb6c7fe24dbdb5a57f45cc94007da40166f04c1977f3?s=96&d=mm&r=g"
+AUTHOR_NAME = "LegalAIWorld Editorial"
+AUTHOR_URL = f"{SITE}/about-us/"
 FALLBACK_IMAGE = f"{SITE}/assets/social-fallback.png"
 
 CATEGORY_SLUGS = {
@@ -66,7 +66,7 @@ TEMPLATE = """<!doctype html>
 <main class="article">
 <div class="article-container">
 <h1>{title}</h1>
-<div class="meta"><span class="eyebrow">{category}</span> &middot; {date}{updated}</div>
+<div class="meta"><span class="eyebrow">{category}</span> &middot; {date}{updated}<span class="byline"> &middot; By LegalAIWorld Editorial</span></div>
 {featured_image}
 {disclosure}
 <div class="entry-content">
@@ -188,7 +188,6 @@ def build_jsonld(
         "name": "LegalAIWorld",
         "description": "Your Guide to AI in Law",
         "url": f"{SITE}/",
-        "telephone": "+918884331688",
         "logo": {
             "@type": "ImageObject", "url": FALLBACK_IMAGE,
             "@id": f"{page_url}#organizationLogo", "width": 740, "height": 247,
@@ -197,14 +196,10 @@ def build_jsonld(
     }
 
     person = {
-        "@type": "Person",
+        "@type": "Organization",
         "@id": f"{AUTHOR_URL}#author",
         "url": AUTHOR_URL,
-        "name": "Admin",
-        "image": {
-            "@type": "ImageObject", "@id": f"{page_url}#authorImage",
-            "url": GRAVATAR, "width": 96, "height": 96, "caption": "Admin",
-        },
+        "name": AUTHOR_NAME,
     }
 
     webpage = {

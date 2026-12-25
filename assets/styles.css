@@ -613,3 +613,9 @@ a:hover { color: var(--accent-hi); }
   .card:hover { transform: none; }
   .card:hover .card-thumb img { transform: none; }
 }
+
+/* Related reading */
+.related { margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.related h2 { font-size: 1.25rem; margin: 0 0 14px; }
+.related ul { margin: 0; padding: 0; list-style: none; }
+.related li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }

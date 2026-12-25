@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from related import main as add_related
+
 ROOT = Path(__file__).resolve().parents[1]
 
 CATEGORIES = {
@@ -51,11 +53,6 @@ CATEGORIES = {
             "law-firm-ai-policy-template-2025-a-2-page-model-you-can-copy",
             "state-bar-ai-ethics-opinions-guide-for-lawyers",
             "the-eu-ai-act-the-august-2026-deadline-every-lawyer-needs-to-know-about",
-        ],
-    },
-    "uncategorized": {
-        "label": "Uncategorized",
-        "slugs": [
             "5-chatgpt-settings-to-change-immediately-if-youre-a-lawyer",
         ],
     },
@@ -66,7 +63,6 @@ BLURBS = {
     "ai-tools": "Reviews and comparisons of the AI tools built for legal work \u2014 what they cost, what they actually do, and where they fall short.",
     "legal-research": "AI-assisted legal research: platform comparisons, accuracy and hallucination findings, and how lawyers are using these tools day to day.",
     "compliance": "The rules governing AI use in practice \u2014 bar ethics opinions, court orders, the EU AI Act, and what firms need in a written policy.",
-    "uncategorized": "Everything else worth reading.",
 }
 
 
@@ -260,6 +256,7 @@ HOME_TEMPLATE = """<!doctype html>
 
 
 def main() -> None:
+    add_related()
     all_articles = []
     for cat_slug, cat in CATEGORIES.items():
         articles = [read_meta(s) for s in cat["slugs"]]
