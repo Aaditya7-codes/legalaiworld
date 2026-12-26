@@ -626,7 +626,7 @@ a:hover { color: var(--accent-hi); }
 .picker { margin: 32px 0; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-alt); }
 .picker h2 { margin-top: 0; }
 .picker label { display: block; margin: 12px 0; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; }
-.picker select { display: block; width: 100%; max-width: 320px; margin-top: 5px; padding: 9px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.picker select, .picker input { display: block; width: 100%; max-width: 320px; margin-top: 5px; padding: 9px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 .picker-out { margin: 16px 0 0; font-weight: 600; }
 .article table.compare td { vertical-align: top; }
 .article table.compare th { white-space: normal; }
