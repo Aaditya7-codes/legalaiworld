@@ -7,6 +7,7 @@ Reads title/date/description straight out of each generated article's own
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 
 from related import main as add_related
@@ -66,24 +67,62 @@ BLURBS = {
 }
 
 
+# Hand-picked for the top of the homepage; they are left out of "Latest".
+START_HERE = [
+    "5-chatgpt-settings-to-change-immediately-if-youre-a-lawyer",
+    "best-legal-ai-chatbots-2026-the-12-that-actually-help-lawyers-and-what-each-is-best-at",
+    "10-best-ai-tools-for-legal-research-in-2025",
+    "state-bar-ai-ethics-opinions-guide-for-lawyers",
+]
+
+META_LINE = re.compile(r'<div class="meta"><span class="eyebrow">([^<]*)</span>(.*?)</div>')
+
+
+def long_date(iso: str) -> str:
+    """2026-12-25 -> 25 December 2026."""
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
+
+
+def time_tag(iso: str) -> str:
+    return f'<time datetime="{iso}">{long_date(iso)}</time>'
+
+
+def tidy_dates(slugs: list) -> None:
+    """Make article bylines readable. Safe to run again on a tidied page."""
+    for slug in slugs:
+        path = ROOT / slug / "index.html"
+        html = path.read_text(encoding="utf-8")
+        new = META_LINE.sub(
+            lambda m: re.sub(r'(?<!datetime=")\b\d{4}-\d{2}-\d{2}\b',
+                             lambda d: time_tag(d.group(0)), m.group(0)),
+            html, count=1)
+        if new != html:
+            path.write_text(new, encoding="utf-8")
+
+
 def read_meta(slug: str) -> dict:
     path = ROOT / slug / "index.html"
     html = path.read_text(encoding="utf-8")
     title = re.search(r"<h1>(.*?)</h1>", html, re.S).group(1).strip()
-    date_match = re.search(r'class="meta"><span class="eyebrow">([^<]*)</span> &middot; ([\d-]+)', html)
-    category = date_match.group(1) if date_match else ""
-    date = date_match.group(2) if date_match else ""
+    meta = META_LINE.search(html)
+    category = meta.group(1) if meta else ""
+    # First date is publication; a second one is the "Updated" date.
+    dates = re.findall(r"\d{4}-\d{2}-\d{2}", meta.group(2)) if meta else []
+    published = dates[0] if dates else ""
+    updated = dates[1] if len(dates) > 1 else ""
     desc_match = re.search(r'<meta name="description" content="([^"]*)"', html)
     desc = desc_match.group(1) if desc_match else ""
     img_match = re.search(r'<img class="featured-image" src="([^"]*)"', html)
     image = img_match.group(1) if img_match else ""
-    return {"slug": slug, "title": title, "category": category, "date": date,
+    return {"slug": slug, "title": title, "category": category,
+            "published": published, "updated": updated,
             "desc": desc, "image": image}
 
 
-def plate_label(category: str) -> str:
-    """Label for the plate shown on articles with no hero image."""
-    return category.strip() or "LegalAIWorld"
+def freshness(article: dict) -> tuple:
+    """Sort key: most recently updated first."""
+    return (article["updated"] or article["published"], article["published"])
 
 
 def trim(text: str, limit: int = 165) -> str:
@@ -98,7 +137,7 @@ def trim(text: str, limit: int = 165) -> str:
 def card(article: dict, lead: bool = False) -> str:
     href = "/" + article["slug"] + "/"
     cls = "card card--lead" if lead else "card"
-
+    thumb = ""
     if article["image"]:
         # The lead image is above the fold, so it must not be lazy-loaded.
         loading = "eager" if lead else "lazy"
@@ -108,12 +147,12 @@ def card(article: dict, lead: bool = False) -> str:
             f'</span>'
         )
     else:
-        thumb = (
-            f'<span class="card-thumb card-thumb--placeholder">'
-            f'<img src="/assets/logo.svg" alt="" aria-hidden="true">'
-            f'<span aria-hidden="true">{plate_label(article["category"])}</span>'
-            f'</span>'
-        )
+        cls += " card--text"
+
+    if article["updated"]:
+        stamp = f'Updated {time_tag(article["updated"])}'
+    else:
+        stamp = time_tag(article["published"])
 
     return (
         f'<a class="{cls}" href="{href}">'
@@ -122,7 +161,7 @@ def card(article: dict, lead: bool = False) -> str:
         f'<span class="eyebrow">{article["category"]}</span>'
         f'<h3>{article["title"]}</h3>'
         f'<p class="dek">{trim(article["desc"])}</p>'
-        f'<span class="foot">{article["date"]} &middot; Read article &rarr;</span>'
+        f'<span class="foot">{stamp} &middot; Read article &rarr;</span>'
         f'</span>'
         f'</a>'
     )
@@ -135,6 +174,14 @@ def cards_html(articles: list, lead: bool = False) -> str:
     if lead:
         return "\n".join([card(articles[0], lead=True)] + [card(a) for a in articles[1:]])
     return "\n".join(card(a) for a in articles)
+
+
+def start_here_html(articles: list) -> str:
+    return "\n".join(
+        f'<li><a href="/{a["slug"]}/"><span class="eyebrow">{a["category"]}</span>'
+        f'<h3>{a["title"]}</h3></a></li>'
+        for a in articles
+    )
 
 
 PAGE_TEMPLATE = """<!doctype html>
@@ -176,6 +223,9 @@ PAGE_TEMPLATE = """<!doctype html>
 <footer class="footer">
 <div class="container">
 <div class="footer-links">
+<a href="/category/ai-tools/">AI Tools</a>
+<a href="/category/legal-research/">Legal Research</a>
+<a href="/category/compliance/">Compliance</a>
 <a href="/about-us/">About</a>
 <a href="/disclaimer/">Disclaimer</a>
 <a href="/affiliate-disclosure/">Affiliate Disclosure</a>
@@ -215,18 +265,16 @@ HOME_TEMPLATE = """<!doctype html>
 
 <main>
 <div class="container">
-<section class="hero">
+<section class="hero hero--home">
 <div class="eyebrow">Independent legal technology coverage</div>
 <h1>Your guide to AI in law</h1>
-<p class="meta">Practical, no-hype analysis of the tools lawyers actually use &mdash; legal AI chatbots, contract review software, research platforms and the compliance rules that govern them. Real pricing, verified against primary sources.</p>
-<div class="hero-actions">
-<a class="pill" href="/category/ai-tools/">AI Tools</a>
-<a class="pill" href="/category/legal-research/">Legal Research</a>
-<a class="pill" href="/category/compliance/">Compliance</a>
-<a class="pill" href="/about-us/">About</a>
-</div>
+<p class="meta">Practical, no-hype guides to legal AI: what the tools cost and what the rules allow.</p>
 </section>
-<hr class="hero-rule">
+
+<div class="section-head"><h2>Start here</h2></div>
+<ul class="start-here">
+{start_here}
+</ul>
 
 <div class="section-head"><h2>Latest</h2></div>
 <div class="card-grid">
@@ -238,6 +286,9 @@ HOME_TEMPLATE = """<!doctype html>
 <footer class="footer">
 <div class="container">
 <div class="footer-links">
+<a href="/category/ai-tools/">AI Tools</a>
+<a href="/category/legal-research/">Legal Research</a>
+<a href="/category/compliance/">Compliance</a>
 <a href="/about-us/">About</a>
 <a href="/disclaimer/">Disclaimer</a>
 <a href="/affiliate-disclosure/">Affiliate Disclosure</a>
@@ -257,10 +308,11 @@ HOME_TEMPLATE = """<!doctype html>
 
 def main() -> None:
     add_related()
+    tidy_dates(sorted({s for cat in CATEGORIES.values() for s in cat["slugs"]}))
     all_articles = []
     for cat_slug, cat in CATEGORIES.items():
         articles = [read_meta(s) for s in cat["slugs"]]
-        articles.sort(key=lambda a: a["date"], reverse=True)
+        articles.sort(key=freshness, reverse=True)
         all_articles.extend(articles)
 
         out_dir = ROOT / "category" / cat_slug
@@ -283,8 +335,13 @@ def main() -> None:
         if a["slug"] not in seen:
             seen.add(a["slug"])
             deduped.append(a)
-    deduped.sort(key=lambda a: a["date"], reverse=True)
-    home = HOME_TEMPLATE.format(latest_cards=cards_html(deduped, lead=True))
+    deduped.sort(key=freshness, reverse=True)
+    by_slug = {a["slug"]: a for a in deduped}
+    latest = [a for a in deduped if a["slug"] not in START_HERE]
+    home = HOME_TEMPLATE.format(
+        start_here=start_here_html([by_slug[s] for s in START_HERE]),
+        latest_cards=cards_html(latest, lead=True),
+    )
     (ROOT / "index.html").write_text(home, encoding="utf-8")
     print(f"Wrote index.html ({len(all_articles)} articles)")
 
